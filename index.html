@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" id="metaThemeColor" />
+  <title>YouTube Pro VN - 0 Quảng Cáo</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f2f2f2;
+      --bg-hover: #e5e5e5;
+      --card: #ffffff;
+      --text: #0f0f0f;
+      --text-sub: #606060;
+      --border: #e5e5e5;
+      --red: #e51923;
+      --red-dark: #c4121b;
+      --chip-active-bg: #0f0f0f;
+      --chip-active-text: #ffffff;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+    body.dark {
+      --bg: #0f0f0f;
+      --bg-soft: #222222;
+      --bg-hover: #333333;
+      --card: #181818;
+      --text: #f1f1f1;
+      --text-sub: #aaaaaa;
+      --border: #2a2a2a;
+      --chip-active-bg: #f1f1f1;
+      --chip-active-text: #0f0f0f;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 56px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #1b1b1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 24px; height: 24px; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title-row { display: flex; align-items: center; gap: 5px; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+    .badge-0qc {
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub { font-size: 10.5px; color: var(--text-sub); font-weight: 500; }
+
+    /* Desktop inline search */
+    .search-desktop {
+      display: none;
+      flex: 1;
+      max-width: 520px;
+      margin: 0 12px;
+      position: relative;
+      align-items: center;
+    }
+    .search-desktop input {
+      width: 100%;
+      height: 38px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      padding: 0 38px 0 38px;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-desktop input:focus { border-color: var(--red); background: var(--bg); }
+    .search-desktop .search-icon-in {
+      position: absolute;
+      left: 12px;
+      color: var(--text-sub);
+      display: flex;
+      pointer-events: none;
+    }
+    .search-desktop .clear-btn {
+      position: absolute;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .search-desktop .clear-btn.show { display: flex; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-soft);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn:hover { background: var(--bg-hover); }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .search-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      display: none;
+    }
+    .search-dot.show { display: block; }
+    .auth-dot {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #16a34a;
+      border: 2px solid var(--bg);
+      display: none;
+    }
+    .auth-dot.show { display: block; }
+
+    /* Mobile Search Bar Overlay */
+    .mobile-search-bar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      z-index: 60;
+      padding: 8px 10px;
+      align-items: center;
+      gap: 8px;
+    }
+    .mobile-search-bar.open { display: flex; }
+    .mobile-search-input-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .mobile-search-input-wrap .search-icon-in {
+      position: absolute;
+      left: 12px;
+      color: var(--text-sub);
+      display: flex;
+      pointer-events: none;
+    }
+    .mobile-search-input-wrap input {
+      width: 100%;
+      height: 38px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      padding: 0 36px 0 36px;
+      font-size: 14.5px;
+      outline: none;
+    }
+    .mobile-search-input-wrap input:focus { border-color: var(--red); background: var(--bg); }
+    .mobile-search-input-wrap .clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .mobile-search-input-wrap .clear-btn.show { display: flex; }
+
+    @media (min-width: 720px) {
+      .search-desktop { display: flex; }
+      #btnMobileSearch { display: none; }
+    }
+
+    /* Categories */
+    .chips-bar {
+      position: sticky;
+      top: 56px;
+      z-index: 30;
+      background: var(--bg);
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .chips-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      border: none;
+      background: var(--bg-soft);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .chip.active {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-text);
+    }
+
+    /* Main Content */
+    .main {
+      padding: 12px 12px 136px 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+    .status-banner strong { color: var(--text); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      color: #16a34a;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .status-pill.demo { color: #d97706; }
+
+    /* Video Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 640px) { .video-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 980px) { .video-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .video-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.12s;
+    }
+    .video-card:active { transform: scale(0.99); }
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #18181b;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-badge-tl {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+    }
+    .thumb-duration {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .video-meta {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .video-info { flex: 1; min-width: 0; }
+    .video-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 3px;
+    }
+    .video-sub {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.35;
+    }
+
+    /* Shorts Grid */
+    .shorts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 720px) { .shorts-grid { grid-template-columns: repeat(4, 1fr); } }
+    .short-card {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #18181b;
+      cursor: pointer;
+    }
+    .short-card img { width: 100%; height: 100%; object-fit: cover; }
+    .short-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      color: #fff;
+    }
+    .short-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }
+    .short-views { font-size: 11.5px; opacity: 0.85; }
+
+    /* Profile / Library View */
+    .section-box {
+      background: var(--bg-soft);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-label { font-size: 14px; font-weight: 600; }
+    .setting-desc { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    /* Switch toggle */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #9ca3af; transition: .2s; border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background-color: white; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--red); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 45;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
+    }
+    .nav-item.active { color: var(--red); }
+    .nav-item svg { width: 22px; height: 22px; }
+
+    /* Player Overlay */
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      transition: transform 0.2s ease;
+    }
+    .player-overlay.open { display: flex; }
+    .player-overlay.pip-mode .player-body { display: none; }
+    .player-overlay.pip-mode .player-top-bar { display: none; }
+    .player-overlay.pip-mode .video-stage { height: 100vh; max-height: 100vh; }
+
+    .player-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #000;
+      color: #fff;
+      gap: 8px;
+    }
+    .player-top-btn {
+      border: none;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 58vh;
+      background: #000;
+      flex-shrink: 0;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .video-stage video, .video-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+      display: block;
+    }
+    .sim-player {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+    }
+    .sim-player.show { display: flex; }
+    .sim-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(3px);
+    }
+    .sim-center {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .sim-play-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(229, 25, 35, 0.92);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .sim-controls {
+      position: relative;
+      z-index: 2;
+      padding: 8px 12px 10px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sim-range { width: 100%; accent-color: var(--red); cursor: pointer; }
+    .sim-time-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; }
+
+    .player-body { padding: 14px 14px 40px; max-width: 900px; width: 100%; margin: 0 auto; }
+    .player-title { font-size: 17px; font-weight: 800; line-height: 1.35; margin-bottom: 6px; }
+    .player-stats { font-size: 12.5px; color: var(--text-sub); margin-bottom: 12px; }
+    .channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .channel-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .channel-name { font-size: 14.5px; font-weight: 700; }
+    .channel-subs { font-size: 12px; color: var(--text-sub); }
+    .sub-btn {
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--chip-active-bg);
+      color: var(--chip-active-text);
+      flex-shrink: 0;
+    }
+    .sub-btn.subscribed { background: var(--bg-soft); color: var(--text); }
+
+    .action-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+    .action-pills::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      border: none;
+      background: var(--bg-soft);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--red); color: #fff; }
+
+    /* Mini Player (Swipe-down LIVE floating bar) */
+    .mini-player {
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: 66px;
+      height: 62px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      padding: 6px 8px;
+      gap: 10px;
+    }
+    .mini-player.show { display: flex; }
+    .mini-thumb-box {
+      width: 84px;
+      height: 48px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      flex-shrink: 0;
+      position: relative;
+      cursor: pointer;
+    }
+    .mini-thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+    .mini-live-tag {
+      position: absolute;
+      bottom: 2px;
+      left: 3px;
+      background: var(--red);
+      color: #fff;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .mini-info { flex: 1; min-width: 0; cursor: pointer; }
+    .mini-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-channel { font-size: 11.5px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-actions { display: flex; align-items: center; gap: 4px; }
+    .mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-soft);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* Comments & Up Next */
+    .comment-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .comment-input-row input {
+      flex: 1;
+      height: 38px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .comment-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-author { font-weight: 700; font-size: 12px; color: var(--text-sub); margin-bottom: 2px; }
+
+    .upnext-item {
+      display: flex;
+      gap: 10px;
+      padding: 8px 0;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .upnext-item:last-child { border-bottom: none; }
+    .upnext-thumb { width: 128px; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; flex-shrink: 0; position: relative; background: #18181b; }
+    .upnext-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 15, 15, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Loading spinner */
+    .loading-box { text-align: center; padding: 36px 12px; color: var(--text-sub); font-size: 14px; }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--red);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Full-Width Search Bar -->
+  <div class="mobile-search-bar" id="mobileSearchBar">
+    <button class="icon-btn" id="btnCloseMobileSearch" aria-label="Đóng tìm kiếm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+    </button>
+    <div class="mobile-search-input-wrap">
+      <span class="search-icon-in">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
+      <input type="search" id="mobileSearchInput" placeholder="Tìm video, nhạc Bolero, công nghệ..." autocomplete="off" />
+      <button class="clear-btn" id="btnClearMobileSearch" aria-label="Xóa">✕</button>
+    </div>
+    <button class="icon-btn" id="btnVoiceMobileBar" aria-label="Tìm bằng giọng nói">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+    </button>
+  </div>
+
+  <!-- Top Header -->
+  <header class="header">
+    <div class="brand" id="btnBrandHome">
+      <div class="brand-icon">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect x="2" y="6" width="28" height="20" rx="6" fill="#e51923"/>
+          <polygon points="13,11 13,21 22,16" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <span class="brand-title">YouTube Pro</span>
+          <span class="badge-0qc">0 QC</span>
+        </div>
+        <span class="brand-sub" id="brandSubText">VN • Nguồn Trực Tiếp</span>
+      </div>
+    </div>
+
+    <!-- Desktop Search Input with Magnifying Glass -->
+    <div class="search-desktop">
+      <span class="search-icon-in">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
+      <input type="search" id="desktopSearchInput" placeholder="Tìm kiếm YouTube không quảng cáo..." autocomplete="off" />
+      <button class="clear-btn" id="btnClearDesktopSearch" aria-label="Xóa">✕</button>
+    </div>
+
+    <div class="header-actions">
+      <!-- Mobile Magnifying Glass Search Button -->
+      <button class="icon-btn" id="btnMobileSearch" aria-label="Tìm kiếm" title="Tìm kiếm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.35-4.35"/></svg>
+        <span class="search-dot" id="searchActiveDot"></span>
+      </button>
+
+      <!-- Voice Search Button -->
+      <button class="icon-btn" id="btnVoiceSearch" aria-label="Tìm bằng giọng nói" title="Giọng nói tiếng Việt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      </button>
+
+      <!-- Dark / Light Theme Button -->
+      <button class="icon-btn" id="btnTheme" aria-label="Đổi giao diện Sáng/Tối" title="Sáng / Tối">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <!-- Account Button -->
+      <button class="icon-btn" id="btnAccount" aria-label="Tài khoản YouTube" title="Tài khoản">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+        <span class="auth-dot" id="authStatusDot"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Category Chips -->
+  <div class="chips-bar" id="chipsBar"></div>
+
+  <!-- Main View -->
+  <main class="main" id="mainContainer"></main>
+
+  <!-- Floating Mini-Player (when swiped down) -->
+  <div class="mini-player" id="miniPlayer">
+    <div class="mini-thumb-box" id="miniExpandThumb">
+      <img id="miniThumbImg" src="" alt="" />
+      <span class="mini-live-tag">ĐANG PHÁT</span>
+    </div>
+    <div class="mini-info" id="miniExpandInfo">
+      <div class="mini-title" id="miniTitle">Tiêu đề video</div>
+      <div class="mini-channel" id="miniChannel">Tên kênh</div>
+    </div>
+    <div class="mini-actions">
+      <button class="mini-btn" id="miniBtnToggle" title="Phát / Tạm dừng">❚❚</button>
+      <button class="mini-btn" id="miniBtnNext" title="Bài tiếp theo">⏭</button>
+      <button class="mini-btn" id="miniBtnClose" title="Đóng">✕</button>
+    </div>
+  </div>
+
+  <!-- Full Player Overlay -->
+  <div class="player-overlay" id="playerOverlay">
+    <div class="player-top-bar" id="playerTopBar">
+      <button class="player-top-btn" id="btnMinimizePlayer">▼ Thu nhỏ (Vuốt xuống)</button>
+      <div style="display:flex;gap:6px;">
+        <button class="player-top-btn" id="btnEnterPip">⧉ Cửa sổ nổi PiP</button>
+        <button class="player-top-btn" id="btnClosePlayer">✕ Đóng</button>
+      </div>
+    </div>
+
+    <div class="video-stage" id="videoStage">
+      <video id="nativeVideo" controls playsinline webkit-playsinline style="display:none;"></video>
+      <iframe id="ytIframe" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="display:none;"></iframe>
+      <div class="sim-player" id="simPlayer">
+        <div class="sim-backdrop"></div>
+        <div class="sim-center">
+          <button class="sim-play-btn" id="simPlayToggle">
+            <svg id="simPlayIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <div style="font-size:13px;font-weight:700;text-shadow:0 1px 4px #000;" id="simStatusLabel">Đang phát (Chế độ xem trước 0 QC)</div>
+        </div>
+        <div class="sim-controls">
+          <input type="range" min="0" max="100" value="0" class="sim-range" id="simRange" />
+          <div class="sim-time-row">
+            <span id="simCurTime">00:00</span>
+            <span id="simDurTime">04:20</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-body">
+      <h1 class="player-title" id="playerTitle"></h1>
+      <div class="player-stats" id="playerStats"></div>
+
+      <div class="channel-row">
+        <div class="channel-left">
+          <div class="avatar" id="playerAvatar" style="background:#e51923;">Y</div>
+          <div>
+            <div class="channel-name" id="playerChannel"></div>
+            <div class="channel-subs" id="playerSubs">Kênh YouTube • 0 Quảng cáo</div>
+          </div>
+        </div>
+        <button class="sub-btn" id="btnSubscribe">Đăng ký</button>
+      </div>
+
+      <div class="action-pills">
+        <button class="pill-btn" id="btnLike">👍 <span id="likeLabel">Thích</span></button>
+        <button class="pill-btn" id="btnSave">🔖 <span id="saveLabel">Xem sau</span></button>
+        <button class="pill-btn" id="btnBgToggle">🎧 <span id="bgLabel">Chạy nền: BẬT</span></button>
+        <button class="pill-btn" id="btnNextVideo">⏭ Tiếp theo</button>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title">Bình luận (<span id="commentCount">0</span>)</div>
+        <div class="comment-input-row">
+          <input type="text" id="commentInput" placeholder="Viết bình luận..." />
+          <button class="btn-primary" id="btnSendComment">Gửi</button>
+        </div>
+        <div id="commentsList"></div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title">Video tiếp theo</div>
+        <div id="upNextList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10v11h6v-6h6v6h6V10l-9-7z"/></svg>
+      <span>Trang chủ</span>
+    </button>
+    <button class="nav-item" data-tab="shorts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><polygon points="10,9 16,12 10,15" fill="currentColor"/></svg>
+      <span>Shorts</span>
+    </button>
+    <button class="nav-item" data-tab="subs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M7 3h10"/><rect x="3" y="9" width="18" height="12" rx="2"/><polygon points="10,12 15,15 10,18" fill="currentColor"/></svg>
+      <span>Đăng ký</span>
+    </button>
+    <button class="nav-item" data-tab="you">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+      <span>Bạn</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const hasAndroidYT = typeof window.AndroidYT !== 'undefined';
+      const hasAndroidBG = typeof window.AndroidBG !== 'undefined';
+      const hasAndroidVoice = typeof window.AndroidVoice !== 'undefined';
+      const hasAndroidAuth = typeof window.AndroidAuth !== 'undefined';
+
+      const CATEGORIES = [
+        { id: 'all', label: 'Tất cả', query: 'nhạc việt mới nhất 2026' },
+        { id: 'music', label: 'Âm nhạc', query: 'nhạc trẻ remix việt nam hay nhất' },
+        { id: 'bolero', label: 'Bolero & Trữ tình', query: 'liên khúc nhạc bolero trữ tình hay nhất' },
+        { id: 'tech', label: 'Công nghệ', query: 'chế pin lifepo4 điện mặt trời kỹ thuật' },
+        { id: 'news', label: 'Tin tức', query: 'thời sự việt nam hôm nay mới nhất' },
+        { id: 'movie', label: 'Phim & Giải trí', query: 'phim hành động thuyết minh việt nam' },
+        { id: 'sport', label: 'Thể thao', query: 'bóng đá việt nam highlight mới nhất' }
+      ];
+
+      function makeSvgThumb(title, c1, c2, symbol) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+          <rect width="640" height="360" fill="url(#g)"/>
+          <circle cx="480" cy="180" r="115" fill="rgba(255,255,255,0.12)"/>
+          <text x="480" y="210" font-size="96" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="Arial,sans-serif">${symbol}</text>
+          <text x="36" y="295" font-size="26" font-weight="bold" fill="#ffffff" font-family="Arial,sans-serif">${title.slice(0, 32)}</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      const SAMPLE_VIDEOS = [
+        { id: 'sample_1', title: 'Liên Khúc Nhạc Bolero Trữ Tình Hay Nhất 2026 - Tuyển Chọn 0 Quảng Cáo', channel: 'Bolero Quê Hương Official', views: '2,8 Tr lượt xem', date: '3 ngày trước', duration: '45:12', durSec: 2712, cat: 'bolero', color: '#b91c1c', thumb: makeSvgThumb('Bolero Trữ Tình 2026', '#7f1d1d', '#dc2626', '♪') },
+        { id: 'sample_2', title: 'Hướng Dẫn Chế Pin Lưu Trữ LiFePO4 12V 100Ah Tại Nhà An Toàn, Bền 10 Năm', channel: 'Kỹ Thuật Điện Tử Việt', views: '412 N lượt xem', date: '1 tuần trước', duration: '18:40', durSec: 1120, cat: 'tech', color: '#0369a1', thumb: makeSvgThumb('Pin Lưu Trữ LiFePO4', '#0c4a6e', '#0284c7', '⚡') },
+        { id: 'sample_3', title: 'Top 20 Ca Khúc Nhạc Trẻ Chill Acoustic Nghe Khi Làm Việc & Lái Xe', channel: 'V-Pop Acoustic Studio', views: '1,4 Tr lượt xem', date: '5 ngày trước', duration: '52:18', durSec: 3138, cat: 'music', color: '#7c3aed', thumb: makeSvgThumb('Acoustic Chill V-Pop', '#4c1d95', '#7c3aed', '♫') },
+        { id: 'sample_4', title: 'Lắp Đặt Hệ Thống Điện Năng Lượng Mặt Trời Hybrid 5kW Cho Gia Đình Chi Tiết', channel: 'Solar Miền Tây Pro', views: '286 N lượt xem', date: '4 ngày trước', duration: '24:05', durSec: 1445, cat: 'tech', color: '#047857', thumb: makeSvgThumb('Solar Hybrid 5kW', '#064e3b', '#059669', '☀') },
+        { id: 'sample_5', title: 'Miền Tây Quê Tôi - Tuyển Tập Nhạc Dân Ca Nam Bộ Ngọt Ngào Sâu Lắng', channel: 'Âm Nhạc Đồng Bằng', views: '950 N lượt xem', date: '2 tuần trước', duration: '38:25', durSec: 2305, cat: 'bolero', color: '#b45309', thumb: makeSvgThumb('Dân Ca Nam Bộ', '#78350f', '#d97706', '✿') },
+        { id: 'sample_6', title: 'Tin Công Nghệ Mới Nhất: Pin Thể Rắn & Điện Thoại Android Siêu Nhẹ 2026', channel: 'Review Tech VN', views: '520 N lượt xem', date: '1 ngày trước', duration: '14:15', durSec: 855, cat: 'news', color: '#1d4ed8', thumb: makeSvgThumb('Tin Công Nghệ 2026', '#1e3a8a', '#2563eb', '★') },
+        { id: 'sample_7', title: 'Highlight Bóng Đá Việt Nam - Những Pha Ghi Bàn Đẹp Mắt Nhất Giải Đấu', channel: 'Thể Thao 24/7 VN', views: '1,9 Tr lượt xem', date: '2 ngày trước', duration: '11:48', durSec: 708, cat: 'sport', color: '#15803d', thumb: makeSvgThumb('Bóng Đá Việt Nam', '#14532d', '#16a34a', '⚽') },
+        { id: 'sample_8', title: 'Phim Ngắn Đời Thường Miền Tây: Tình Làng Nghĩa Xóm Cảm Động', channel: 'Phim Hay Việt Nam', views: '760 N lượt xem', date: '6 ngày trước', duration: '29:50', durSec: 1790, cat: 'movie', color: '#be123c', thumb: makeSvgThumb('Phim Miền Tây Hay', '#881337', '#e11d48', '▶') }
+      ];
+
+      const SAMPLE_SHORTS = [
+        { id: 'short_1', title: 'Mẹo hàn cell pin 18650 không nóng pin cực nhanh', channel: 'Kỹ Thuật Điện Tử Việt', views: '1,2 Tr lượt xem', duration: '0:48', durSec: 48, cat: 'tech', color: '#0284c7', thumb: makeSvgThumb('Hàn Cell Pin 18650', '#0c4a6e', '#0ea5e9', '⚡') },
+        { id: 'short_2', title: 'Đoạn điệp khúc Bolero nghe là nổi da gà', channel: 'Bolero Quê Hương Official', views: '890 N lượt xem', duration: '0:55', durSec: 55, cat: 'bolero', color: '#dc2626', thumb: makeSvgThumb('Bolero Hay Nhất', '#7f1d1d', '#ef4444', '♪') },
+        { id: 'short_3', title: 'Kiểm tra dung lượng bình ắc quy & pin mặt trời', channel: 'Solar Miền Tây Pro', views: '430 N lượt xem', duration: '0:42', durSec: 42, cat: 'tech', color: '#059669', thumb: makeSvgThumb('Test Pin Solar', '#064e3b', '#10b981', '☀') },
+        { id: 'short_4', title: 'Siêu phẩm đá phạt góc cực đẹp của tuyển VN', channel: 'Thể Thao 24/7 VN', views: '2,1 Tr lượt xem', duration: '0:36', durSec: 36, cat: 'sport', color: '#16a34a', thumb: makeSvgThumb('Siêu Phẩm Đá Phạt', '#14532d', '#22c55e', '⚽') }
+      ];
+
+      // Persistent local state
+      const store = {
+        get(k, def) { try { const v = localStorage.getItem('ytpro_' + k); return v ? JSON.parse(v) : def; } catch { return def; } },
+        set(k, v) { try { localStorage.setItem('ytpro_' + k, JSON.stringify(v)); } catch {} }
+      };
+
+      const state = {
+        tab: 'home',
+        cat: 'all',
+        query: '',
+        videos: [...SAMPLE_VIDEOS],
+        isLiveSource: false,
+        loading: false,
+        dark: store.get('dark', false),
+        bgEnabled: store.get('bgEnabled', true),
+        autoPip: store.get('autoPip', true),
+        ytLoggedIn: false,
+        liked: store.get('liked', []),
+        saved: store.get('saved', []),
+        subs: store.get('subs', ['Bolero Quê Hương Official', 'Kỹ Thuật Điện Tử Việt']),
+        history: store.get('history', []),
+        comments: store.get('comments', {
+          sample_1: [
+            { author: 'Minh Tâm', text: 'Nghe không quảng cáo sướng thật, tắt màn hình vẫn phát mượt!' },
+            { author: 'Tuấn Anh', text: 'Âm thanh rất trong, cảm ơn kênh đã tổng hợp.' }
+          ]
+        }),
+        currentVideo: null,
+        isPlaying: false,
+        isMinimized: false,
+        simTimer: null,
+        simPos: 0
+      };
+
+      // AndroidYT Bridge Promise wrapper
+      const bridgePending = {};
+      let bridgeSeq = 1;
+      window.__ytBridgeResolve = function (cbId, respText, err) {
+        const p = bridgePending[cbId];
+        if (!p) return;
+        delete bridgePending[cbId];
+        if (err) p.reject(new Error(err));
+        else p.resolve(respText);
+      };
+
+      function ytPost(url, bodyObj, ua) {
+        return new Promise((resolve, reject) => {
+          if (!hasAndroidYT) return reject(new Error('No AndroidYT bridge'));
+          const cbId = 'cb_' + (bridgeSeq++);
+          const timer = setTimeout(() => {
+            if (bridgePending[cbId]) {
+              delete bridgePending[cbId];
+              reject(new Error('Timeout'));
+            }
+          }, 13000);
+          bridgePending[cbId] = {
+            resolve: (t) => { clearTimeout(timer); resolve(t); },
+            reject: (e) => { clearTimeout(timer); reject(e); }
+          };
+          window.AndroidYT.post(cbId, url, JSON.stringify(bodyObj), ua || '');
+        });
+      }
+
+      function parseRuns(obj) {
+        if (!obj) return '';
+        if (obj.simpleText) return obj.simpleText;
+        if (Array.isArray(obj.runs)) return obj.runs.map(r => r.text || '').join('');
+        return '';
+      }
+
+      function extractVideosFromInnerTube(data) {
+        const list = [];
+        const seen = new Set();
+        const colors = ['#b91c1c', '#0369a1', '#7c3aed', '#047857', '#b45309', '#1d4ed8', '#be123c'];
+
+        function walk(node) {
+          if (!node || typeof node !== 'object') return;
+          if (node.videoRenderer && node.videoRenderer.videoId) {
+            const v = node.videoRenderer;
+            if (!seen.has(v.videoId)) {
+              seen.add(v.videoId);
+              const thumbs = (v.thumbnail && v.thumbnail.thumbnails) || [];
+              const thumbUrl = thumbs.length ? thumbs[thumbs.length - 1].url : `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`;
+              list.push({
+                id: v.videoId,
+                title: parseRuns(v.title) || 'Video YouTube',
+                channel: parseRuns(v.ownerText) || parseRuns(v.longBylineText) || 'YouTube',
+                views: parseRuns(v.shortViewCountText) || parseRuns(v.viewCountText) || '',
+                date: parseRuns(v.publishedTimeText) || '',
+                duration: parseRuns(v.lengthText) || 'LIVE',
+                durSec: 300,
+                cat: state.cat,
+                color: colors[list.length % colors.length],
+                thumb: thumbUrl,
+                isRealYT: true
+              });
+            }
+          }
+          if (Array.isArray(node)) {
+            for (const item of node) walk(item);
+          } else {
+            for (const key of Object.keys(node)) {
+              if (list.length >= 24) return;
+              walk(node[key]);
+            }
+          }
+        }
+        walk(data);
+        return list;
+      }
+
+      async function fetchYouTubeSearch(queryText) {
+        if (!hasAndroidYT) {
+          const q = (queryText || '').trim().toLowerCase();
+          state.isLiveSource = false;
+          if (!q) {
+            state.videos = state.cat === 'all' ? [...SAMPLE_VIDEOS] : SAMPLE_VIDEOS.filter(v => v.cat === state.cat);
+          } else {
+            state.videos = SAMPLE_VIDEOS.filter(v =>
+              v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q)
+            );
+          }
+          renderMain();
+          return;
+        }
+
+        state.loading = true;
+        renderMain();
+        try {
+          const body = {
+            context: {
+              client: {
+                hl: 'vi',
+                gl: 'VN',
+                clientName: 'WEB',
+                clientVersion: '2.20250201.00.00'
+              }
+            },
+            query: queryText || 'nhạc việt mới nhất'
+          };
+          const raw = await ytPost('https://www.youtube.com/youtubei/v1/search?prettyPrint=false', body);
+          const json = JSON.parse(raw);
+          const items = extractVideosFromInnerTube(json);
+          if (items.length > 0) {
+            state.videos = items;
+            state.isLiveSource = true;
+          } else {
+            state.videos = [...SAMPLE_VIDEOS];
+            state.isLiveSource = false;
+          }
+        } catch (err) {
+          state.videos = [...SAMPLE_VIDEOS];
+          state.isLiveSource = false;
+          showToast('Đang dùng dữ liệu ngoại tuyến (kiểm tra mạng)');
+        } finally {
+          state.loading = false;
+          renderMain();
+        }
+      }
+
+      async function resolveDirectStream(videoId) {
+        if (!hasAndroidYT || String(videoId).startsWith('sample_') || String(videoId).startsWith('short_')) return null;
+        try {
+          const body = {
+            context: {
+              client: {
+                clientName: 'ANDROID_VR',
+                clientVersion: '1.60.19',
+                androidSdkVersion: 32,
+                hl: 'vi',
+                gl: 'VN'
+              }
+            },
+            videoId: videoId
+          };
+          const raw = await ytPost(
+            'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
+            body,
+            'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip'
+          );
+          const json = JSON.parse(raw);
+          const formats = (json.streamingData && json.streamingData.formats) || [];
+          const playable = formats.find(f => f.url && (f.mimeType || '').includes('video/mp4')) || formats.find(f => f.url);
+          if (playable && playable.url) return playable.url;
+        } catch (e) {}
+        return null;
+      }
+
+      // UI Helpers
+      const $ = (id) => document.getElementById(id);
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function applyTheme() {
+        document.body.classList.toggle('dark', state.dark);
+        $('metaThemeColor').setAttribute('content', state.dark ? '#0f0f0f' : '#ffffff');
+        store.set('dark', state.dark);
+      }
+
+      function updateSearchDots() {
+        const hasQ = state.query.trim().length > 0;
+        $('searchActiveDot').classList.toggle('show', hasQ);
+        $('btnClearDesktopSearch').classList.toggle('show', hasQ);
+        $('btnClearMobileSearch').classList.toggle('show', hasQ);
+      }
+
+      function renderChips() {
+        const bar = $('chipsBar');
+        bar.style.display = state.tab === 'home' ? 'flex' : 'none';
+        bar.innerHTML = CATEGORIES.map(c =>
+          `<button class="chip ${state.cat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+        ).join('');
+        bar.querySelectorAll('.chip').forEach(btn => {
+          btn.onclick = () => {
+            state.cat = btn.dataset.cat;
+            state.query = '';
+            $('desktopSearchInput').value = '';
+            $('mobileSearchInput').value = '';
+            updateSearchDots();
+            renderChips();
+            const catObj = CATEGORIES.find(x => x.id === state.cat);
+            fetchYouTubeSearch(catObj ? catObj.query : '');
+          };
+        });
+      }
+
+      function renderVideoCard(v) {
+        const initial = (v.channel || 'Y').trim().charAt(0).toUpperCase();
+        return `
+          <article class="video-card" data-vid="${v.id}">
+            <div class="thumb-wrap">
+              <img src="${v.thumb}" alt="" loading="lazy" />
+              <span class="thumb-badge-tl">0 QC HD</span>
+              <span class="thumb-duration">${v.duration || ''}</span>
+            </div>
+            <div class="video-meta">
+              <div class="avatar" style="background:${v.color || '#e51923'}">${initial}</div>
+              <div class="video-info">
+                <div class="video-title">${escapeHtml(v.title)}</div>
+                <div class="video-sub">${escapeHtml(v.channel)}<br/>${escapeHtml([v.views, v.date].filter(Boolean).join(' • '))}</div>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+
+      function renderMain() {
+        const main = $('mainContainer');
+        if (state.loading) {
+          main.innerHTML = `<div class="loading-box"><div class="spinner"></div>Đang tải video trực tiếp từ YouTube...</div>`;
+          return;
+        }
+
+        if (state.tab === 'home') {
+          const sourceBadge = state.isLiveSource
+            ? `<span class="status-pill">● YouTube Gốc 0 QC</span>`
+            : `<span class="status-pill demo">● Chế độ Xem Thử (APK sẽ tải YouTube trực tiếp)</span>`;
+          const headerNote = state.query
+            ? `Kết quả cho "<strong>${escapeHtml(state.query)}</strong>" (${state.videos.length})`
+            : `Đề xuất hôm nay • <strong>${state.videos.length} video</strong>`;
+
+          if (!state.videos.length) {
+            main.innerHTML = `
+              <div class="status-banner"><div>${headerNote}</div>${sourceBadge}</div>
+              <div class="loading-box">Không tìm thấy video phù hợp. Thử từ khóa khác nhé!</div>`;
+            return;
+          }
+          main.innerHTML = `
+            <div class="status-banner"><div>${headerNote}</div>${sourceBadge}</div>
+            <div class="video-grid">${state.videos.map(renderVideoCard).join('')}</div>`;
+          bindCardClicks(state.videos);
+        } else if (state.tab === 'shorts') {
+          main.innerHTML = `
+            <div class="status-banner"><div><strong>Shorts Ngắn</strong> • Xem nhanh không quảng cáo</div><span class="status-pill">● 0 QC</span></div>
+            <div class="shorts-grid">
+              ${SAMPLE_SHORTS.map(s => `
+                <div class="short-card" data-vid="${s.id}">
+                  <img src="${s.thumb}" alt="" />
+                  <div class="short-overlay">
+                    <div class="short-title">${escapeHtml(s.title)}</div>
+                    <div class="short-views">${escapeHtml(s.views)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`;
+          bindCardClicks(SAMPLE_SHORTS);
+        } else if (state.tab === 'subs') {
+          const subVideos = state.videos.filter(v => state.subs.includes(v.channel));
+          main.innerHTML = `
+            <div class="section-box">
+              <div class="section-title">Kênh đã đăng ký (${state.subs.length})</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${state.subs.length ? state.subs.map(c => `<span class="chip active">${escapeHtml(c)}</span>`).join('') : '<span style="color:var(--text-sub);font-size:13px;">Chưa đăng ký kênh nào.</span>'}
+              </div>
+            </div>
+            <div class="video-grid">${(subVideos.length ? subVideos : state.videos).map(renderVideoCard).join('')}</div>`;
+          bindCardClicks(subVideos.length ? subVideos : state.videos);
+        } else if (state.tab === 'you') {
+          main.innerHTML = `
+            <div class="section-box">
+              <div class="section-title">
+                <span>Tài khoản YouTube Gốc</span>
+                <span class="status-pill ${state.ytLoggedIn ? '' : 'demo'}">${state.ytLoggedIn ? '● Đã kết nối' : '● Chưa đăng nhập'}</span>
+              </div>
+              <div style="font-size:13px;color:var(--text-sub);line-height:1.45;">
+                Đăng nhập trực tiếp bằng tài khoản Google/YouTube để đồng bộ đề xuất và kênh đăng ký trong ứng dụng Android.
+              </div>
+              <div class="btn-row">
+                <button class="btn-primary" id="btnYtLogin">Đăng nhập YouTube</button>
+                <button class="btn-secondary" id="btnYtRegister">Đăng ký tài khoản</button>
+                ${state.ytLoggedIn ? '<button class="btn-secondary" id="btnYtLogout">Đăng xuất</button>' : ''}
+              </div>
+            </div>
+
+            <div class="section-box">
+              <div class="section-title">Cài đặt YouTube Pro</div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Chạy nền khi tắt màn hình</div>
+                  <div class="setting-desc">Giữ nhạc tiếp tục phát qua Android Foreground Service</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="chkBg" ${state.bgEnabled ? 'checked' : ''} /><span class="slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Tự động thu nhỏ cửa sổ nổi (PiP)</div>
+                  <div class="setting-desc">Khi bấm Home sẽ tự nổi cửa sổ video ngoài màn hình chính</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="chkPip" ${state.autoPip ? 'checked' : ''} /><span class="slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Giao diện tối (Dark Mode)</div>
+                  <div class="setting-desc">Bảo vệ mắt và tiết kiệm pin màn hình</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="chkDark" ${state.dark ? 'checked' : ''} /><span class="slider"></span></label>
+              </div>
+            </div>
+
+            <div class="section-box">
+              <div class="section-title">Đã lưu Xem sau (${state.saved.length})</div>
+              ${state.saved.length ? state.saved.map(v => `
+                <div class="upnext-item" data-saved="${v.id}">
+                  <div class="upnext-thumb"><img src="${v.thumb}" alt="" /><span class="thumb-duration">${v.duration || ''}</span></div>
+                  <div class="video-info"><div class="video-title">${escapeHtml(v.title)}</div><div class="video-sub">${escapeHtml(v.channel)}</div></div>
+                </div>
+              `).join('') : '<div style="font-size:13px;color:var(--text-sub);">Chưa có video nào trong danh sách Xem sau.</div>'}
+            </div>
+
+            <div class="section-box">
+              <div class="section-title">Lịch sử đã xem (${state.history.length})</div>
+              ${state.history.length ? state.history.slice(0, 8).map(v => `
+                <div class="upnext-item" data-hist="${v.id}">
+                  <div class="upnext-thumb"><img src="${v.thumb}" alt="" /><span class="thumb-duration">${v.duration || ''}</span></div>
+                  <div class="video-info"><div class="video-title">${escapeHtml(v.title)}</div><div class="video-sub">${escapeHtml(v.channel)}</div></div>
+                </div>
+              `).join('') : '<div style="font-size:13px;color:var(--text-sub);">Chưa có lịch sử xem.</div>'}
+            </div>`;
+
+          $('btnYtLogin').onclick = () => {
+            if (hasAndroidAuth) window.AndroidAuth.openLogin();
+            else { state.ytLoggedIn = true; updateAuthDot(); renderMain(); showToast('Đã mô phỏng đăng nhập YouTube (bản APK sẽ mở Google Login gốc)'); }
+          };
+          $('btnYtRegister').onclick = () => {
+            if (hasAndroidAuth) window.AndroidAuth.openRegister();
+            else showToast('Mở trên APK Android để đăng ký tài khoản YouTube gốc');
+          };
+          const logoutBtn = $('btnYtLogout');
+          if (logoutBtn) logoutBtn.onclick = () => {
+            if (hasAndroidAuth) window.AndroidAuth.logout();
+            else { state.ytLoggedIn = false; updateAuthDot(); renderMain(); showToast('Đã đăng xuất'); }
+          };
+          $('chkBg').onchange = (e) => {
+            state.bgEnabled = e.target.checked;
+            store.set('bgEnabled', state.bgEnabled);
+            syncNativeBackground();
+            showToast(state.bgEnabled ? 'Đã bật chạy nền tắt màn hình' : 'Đã tắt chạy nền');
+          };
+          $('chkPip').onchange = (e) => {
+            state.autoPip = e.target.checked;
+            store.set('autoPip', state.autoPip);
+            if (hasAndroidBG) window.AndroidBG.setPipState(state.autoPip && !!state.currentVideo);
+            showToast(state.autoPip ? 'Đã bật tự động cửa sổ nổi PiP' : 'Đã tắt tự động PiP');
+          };
+          $('chkDark').onchange = (e) => { state.dark = e.target.checked; applyTheme(); };
+
+          main.querySelectorAll('[data-saved]').forEach(el => {
+            el.onclick = () => {
+              const v = state.saved.find(x => x.id === el.dataset.saved);
+              if (v) openPlayer(v);
+            };
+          });
+          main.querySelectorAll('[data-hist]').forEach(el => {
+            el.onclick = () => {
+              const v = state.history.find(x => x.id === el.dataset.hist);
+              if (v) openPlayer(v);
+            };
+          });
+        }
+      }
+
+      function bindCardClicks(pool) {
+        $('mainContainer').querySelectorAll('[data-vid]').forEach(el => {
+          el.onclick = () => {
+            const v = pool.find(x => x.id === el.dataset.vid);
+            if (v) openPlayer(v);
+          };
+        });
+      }
+
+      // Playback Engine
+      function stopAllMedia() {
+        const nv = $('nativeVideo');
+        nv.pause();
+        nv.removeAttribute('src');
+        nv.load();
+        nv.style.display = 'none';
+        $('ytIframe').src = 'about:blank';
+        $('ytIframe').style.display = 'none';
+        $('simPlayer').classList.remove('show');
+        clearInterval(state.simTimer);
+      }
+
+      function syncNativeBackground() {
+        if (!hasAndroidBG) return;
+        const v = state.currentVideo;
+        window.AndroidBG.updatePlayback(
+          Boolean(v && state.isPlaying),
+          v ? v.title : 'YouTube Pro VN',
+          v ? v.channel : 'Đang phát nhạc nền',
+          state.bgEnabled
+        );
+        window.AndroidBG.setPipState(Boolean(v && state.isPlaying && state.autoPip));
+      }
+
+      function formatSec(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function startSimPlayer(v) {
+        const sim = $('simPlayer');
+        sim.style.backgroundImage = `url("${v.thumb}")`;
+        sim.classList.add('show');
+        state.simPos = 0;
+        const total = v.durSec || 260;
+        $('simDurTime').textContent = v.duration || formatSec(total);
+        $('simCurTime').textContent = '00:00';
+        $('simRange').value = 0;
+        state.isPlaying = true;
+        updatePlayIcons();
+        clearInterval(state.simTimer);
+        state.simTimer = setInterval(() => {
+          if (!state.isPlaying) return;
+          state.simPos += 1;
+          if (state.simPos >= total) {
+            playNextVideo();
+            return;
+          }
+          $('simCurTime').textContent = formatSec(state.simPos);
+          $('simRange').value = Math.round((state.simPos / total) * 100);
+        }, 1000);
+      }
+
+      async function openPlayer(v) {
+        stopAllMedia();
+        state.currentVideo = v;
+        state.isMinimized = false;
+        $('miniPlayer').classList.remove('show');
+        $('playerOverlay').classList.add('open');
+
+        // Record history
+        state.history = [v, ...state.history.filter(x => x.id !== v.id)].slice(0, 30);
+        store.set('history', state.history);
+
+        // Fill metadata
+        $('playerTitle').textContent = v.title;
+        $('playerStats').textContent = [v.views, v.date, '0 Quảng cáo'].filter(Boolean).join(' • ');
+        $('playerChannel').textContent = v.channel;
+        $('playerAvatar').textContent = (v.channel || 'Y').trim().charAt(0).toUpperCase();
+        $('playerAvatar').style.background = v.color || '#e51923';
+        $('miniThumbImg').src = v.thumb;
+        $('miniTitle').textContent = v.title;
+        $('miniChannel').textContent = v.channel;
+
+        updatePlayerButtons();
+        renderComments();
+        renderUpNext();
+
+        // Try direct native stream in APK first (enables true background audio & 0 ads)
+        if (v.isRealYT && hasAndroidYT) {
+          showToast('Đang kết nối luồng YouTube 0 QC...');
+          const directUrl = await resolveDirectStream(v.id);
+          if (directUrl && state.currentVideo && state.currentVideo.id === v.id) {
+            const nv = $('nativeVideo');
+            nv.src = directUrl;
+            nv.style.display = 'block';
+            nv.play().catch(() => {});
+            state.isPlaying = true;
+            updatePlayIcons();
+            syncNativeBackground();
+            return;
+          }
+          // Fallback to YouTube nocookie embed inside APK
+          const iframe = $('ytIframe');
+          iframe.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0`;
+          iframe.style.display = 'block';
+          state.isPlaying = true;
+          updatePlayIcons();
+          syncNativeBackground();
+          return;
+        }
+
+        // Interactive browser preview player
+        startSimPlayer(v);
+        syncNativeBackground();
+      }
+
+      function updatePlayIcons() {
+        $('miniBtnToggle').textContent = state.isPlaying ? '❚❚' : '▶';
+        $('simPlayIcon').innerHTML = state.isPlaying
+          ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+          : '<polygon points="6,4 20,12 6,20"/>';
+        $('simStatusLabel').textContent = state.isPlaying
+          ? 'Đang phát (Chế độ xem trước 0 QC)'
+          : 'Đã tạm dừng';
+      }
+
+      function togglePlayPause() {
+        const nv = $('nativeVideo');
+        if (nv.style.display === 'block') {
+          if (nv.paused) { nv.play().catch(() => {}); state.isPlaying = true; }
+          else { nv.pause(); state.isPlaying = false; }
+        } else {
+          state.isPlaying = !state.isPlaying;
+        }
+        updatePlayIcons();
+        syncNativeBackground();
+      }
+
+      function playNextVideo() {
+        if (!state.videos.length) return;
+        const idx = state.currentVideo ? state.videos.findIndex(x => x.id === state.currentVideo.id) : -1;
+        const next = state.videos[(idx + 1) % state.videos.length];
+        if (next) openPlayer(next);
+      }
+
+      function minimizePlayer() {
+        if (!state.currentVideo) return;
+        state.isMinimized = true;
+        $('playerOverlay').classList.remove('open');
+        $('miniPlayer').classList.add('show');
+      }
+
+      function expandPlayer() {
+        if (!state.currentVideo) return;
+        state.isMinimized = false;
+        $('miniPlayer').classList.remove('show');
+        $('playerOverlay').classList.add('open');
+      }
+
+      function closePlayer() {
+        stopAllMedia();
+        state.currentVideo = null;
+        state.isPlaying = false;
+        state.isMinimized = false;
+        $('playerOverlay').classList.remove('open');
+        $('miniPlayer').classList.remove('show');
+        syncNativeBackground();
+      }
+
+      function updatePlayerButtons() {
+        const v = state.currentVideo;
+        if (!v) return;
+        const isLiked = state.liked.includes(v.id);
+        const isSaved = state.saved.some(x => x.id === v.id);
+        const isSub = state.subs.includes(v.channel);
+        $('btnLike').classList.toggle('active', isLiked);
+        $('likeLabel').textContent = isLiked ? 'Đã thích' : 'Thích';
+        $('btnSave').classList.toggle('active', isSaved);
+        $('saveLabel').textContent = isSaved ? 'Đã lưu' : 'Xem sau';
+        $('btnBgToggle').classList.toggle('active', state.bgEnabled);
+        $('bgLabel').textContent = state.bgEnabled ? 'Chạy nền: BẬT' : 'Chạy nền: TẮT';
+        $('btnSubscribe').classList.toggle('subscribed', isSub);
+        $('btnSubscribe').textContent = isSub ? 'Đã đăng ký' : 'Đăng ký';
+      }
+
+      function renderComments() {
+        const v = state.currentVideo;
+        if (!v) return;
+        const list = state.comments[v.id] || [];
+        $('commentCount').textContent = list.length;
+        $('commentsList').innerHTML = list.length
+          ? list.map(c => `<div class="comment-item"><div class="comment-author">${escapeHtml(c.author)}</div><div>${escapeHtml(c.text)}</div></div>`).join('')
+          : '<div style="font-size:13px;color:var(--text-sub);">Chưa có bình luận nào. Hãy là người đầu tiên!</div>';
+      }
+
+      function renderUpNext() {
+        const v = state.currentVideo;
+        const list = state.videos.filter(x => !v || x.id !== v.id).slice(0, 6);
+        $('upNextList').innerHTML = list.map(item => `
+          <div class="upnext-item" data-next="${item.id}">
+            <div class="upnext-thumb"><img src="${item.thumb}" alt="" /><span class="thumb-duration">${item.duration || ''}</span></div>
+            <div class="video-info">
+              <div class="video-title">${escapeHtml(item.title)}</div>
+              <div class="video-sub">${escapeHtml(item.channel)} • ${escapeHtml(item.views)}</div>
+            </div>
+          </div>
+        `).join('');
+        $('upNextList').querySelectorAll('[data-next]').forEach(el => {
+          el.onclick = () => {
+            const target = state.videos.find(x => x.id === el.dataset.next);
+            if (target) openPlayer(target);
+          };
+        });
+      }
+
+      // Search & Voice
+      function runSearch(q) {
+        state.query = (q || '').trim();
+        state.tab = 'home';
+        $('desktopSearchInput').value = state.query;
+        $('mobileSearchInput').value = state.query;
+        updateSearchDots();
+        updateBottomNav();
+        renderChips();
+        fetchYouTubeSearch(state.query || (CATEGORIES.find(c => c.id === state.cat)?.query || ''));
+      }
+
+      function triggerVoiceSearch() {
+        if (hasAndroidVoice) {
+          window.AndroidVoice.startVoice();
+          return;
+        }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          const rec = new SR();
+          rec.lang = 'vi-VN';
+          rec.onresult = (e) => {
+            const txt = e.results[0][0].transcript;
+            $('mobileSearchBar').classList.remove('open');
+            runSearch(txt);
+            showToast('Giọng nói: ' + txt);
+          };
+          rec.onerror = () => showToast('Không nhận được giọng nói, hãy thử nhập bằng kính lúp');
+          rec.start();
+          showToast('Đang nghe giọng nói tiếng Việt...');
+        } else {
+          const demoPhrase = 'Bolero';
+          runSearch(demoPhrase);
+          showToast('Trình duyệt không hỗ trợ mic — đã thử tìm "' + demoPhrase + '"');
+        }
+      }
+
+      function updateBottomNav() {
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        });
+      }
+
+      function updateAuthDot() {
+        $('authStatusDot').classList.toggle('show', state.ytLoggedIn);
+      }
+
+      // Native Android Callbacks
+      window.onNativeVoiceResult = function (text) {
+        $('mobileSearchBar').classList.remove('open');
+        runSearch(text);
+        showToast('Đã tìm: ' + text);
+      };
+
+      window.onAndroidBgAction = function (cmd) {
+        if (cmd === 'toggle') togglePlayPause();
+        else if (cmd === 'next') playNextVideo();
+        else if (cmd === 'stop') closePlayer();
+      };
+
+      window.onAndroidPipModeChanged = function (inPip) {
+        $('playerOverlay').classList.toggle('pip-mode', Boolean(inPip));
+      };
+
+      window.onYouTubeOriginAuthChanged = function (loggedIn) {
+        state.ytLoggedIn = Boolean(loggedIn);
+        updateAuthDot();
+        if (state.tab === 'you') renderMain();
+        showToast(state.ytLoggedIn ? 'Đã kết nối tài khoản YouTube gốc!' : 'Đã đăng xuất tài khoản YouTube');
+      };
+
+      // Swipe-down gesture on Video Stage to minimize
+      let touchStartY = 0;
+      $('videoStage').addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      $('videoStage').addEventListener('touchend', (e) => {
+        if (!touchStartY) return;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        touchStartY = 0;
+        if (dy > 65) minimizePlayer();
+      }, { passive: true });
+
+      // Event Wiring
+      $('btnBrandHome').onclick = () => {
+        state.tab = 'home';
+        state.cat = 'all';
+        runSearch('');
+      };
+
+      // Mobile magnifying glass opens full-width search bar
+      $('btnMobileSearch').onclick = () => {
+        $('mobileSearchBar').classList.add('open');
+        setTimeout(() => $('mobileSearchInput').focus(), 40);
+      };
+      $('btnCloseMobileSearch').onclick = () => $('mobileSearchBar').classList.remove('open');
+
+      $('mobileSearchInput').addEventListener('input', (e) => {
+        state.query = e.target.value;
+        $('desktopSearchInput').value = state.query;
+        updateSearchDots();
+      });
+      $('mobileSearchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          $('mobileSearchBar').classList.remove('open');
+          runSearch($('mobileSearchInput').value);
+        }
+      });
+      $('btnClearMobileSearch').onclick = () => {
+        $('mobileSearchInput').value = '';
+        $('mobileSearchInput').focus();
+        runSearch('');
+      };
+
+      $('desktopSearchInput').addEventListener('input', (e) => {
+        state.query = e.target.value;
+        $('mobileSearchInput').value = state.query;
+        updateSearchDots();
+      });
+      $('desktopSearchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runSearch($('desktopSearchInput').value);
+      });
+      $('btnClearDesktopSearch').onclick = () => runSearch('');
+
+      $('btnVoiceSearch').onclick = triggerVoiceSearch;
+      $('btnVoiceMobileBar').onclick = triggerVoiceSearch;
+
+      $('btnTheme').onclick = () => {
+        state.dark = !state.dark;
+        applyTheme();
+        showToast(state.dark ? 'Đã bật giao diện Tối' : 'Đã bật giao diện Sáng');
+      };
+
+      $('btnAccount').onclick = () => {
+        state.tab = 'you';
+        updateBottomNav();
+        renderChips();
+        renderMain();
+      };
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.onclick = () => {
+          state.tab = btn.dataset.tab;
+          updateBottomNav();
+          renderChips();
+          renderMain();
+        };
+      });
+
+      // Player Controls
+      $('btnMinimizePlayer').onclick = minimizePlayer;
+      $('btnClosePlayer').onclick = closePlayer;
+      $('btnEnterPip').onclick = () => {
+        if (hasAndroidBG) window.AndroidBG.enterPip();
+        else { minimizePlayer(); showToast('Đã thu nhỏ Mini-Player (Cửa sổ nổi ngoài app hoạt động trên APK)'); }
+      };
+
+      $('miniExpandThumb').onclick = expandPlayer;
+      $('miniExpandInfo').onclick = expandPlayer;
+      $('miniBtnToggle').onclick = togglePlayPause;
+      $('miniBtnNext').onclick = playNextVideo;
+      $('miniBtnClose').onclick = closePlayer;
+
+      $('simPlayToggle').onclick = togglePlayPause;
+      $('simRange').oninput = (e) => {
+        if (!state.currentVideo) return;
+        const total = state.currentVideo.durSec || 260;
+        state.simPos = Math.round((Number(e.target.value) / 100) * total);
+        $('simCurTime').textContent = formatSec(state.simPos);
+      };
+
+      $('nativeVideo').onplay = () => { state.isPlaying = true; updatePlayIcons(); syncNativeBackground(); };
+      $('nativeVideo').onpause = () => { state.isPlaying = false; updatePlayIcons(); syncNativeBackground(); };
+      $('nativeVideo').onended = () => playNextVideo();
+
+      $('btnLike').onclick = () => {
+        const v = state.currentVideo;
+        if (!v) return;
+        if (state.liked.includes(v.id)) state.liked = state.liked.filter(x => x !== v.id);
+        else state.liked.push(v.id);
+        store.set('liked', state.liked);
+        updatePlayerButtons();
+      };
+
+      $('btnSave').onclick = () => {
+        const v = state.currentVideo;
+        if (!v) return;
+        if (state.saved.some(x => x.id === v.id)) {
+          state.saved = state.saved.filter(x => x.id !== v.id);
+          showToast('Đã bỏ khỏi Xem sau');
+        } else {
+          state.saved.unshift(v);
+          showToast('Đã lưu vào mục Xem sau');
+        }
+        store.set('saved', state.saved);
+        updatePlayerButtons();
+      };
+
+      $('btnBgToggle').onclick = () => {
+        state.bgEnabled = !state.bgEnabled;
+        store.set('bgEnabled', state.bgEnabled);
+        updatePlayerButtons();
+        syncNativeBackground();
+        showToast(state.bgEnabled ? 'Chạy nền tắt màn hình: BẬT' : 'Chạy nền tắt màn hình: TẮT');
+      };
+
+      $('btnNextVideo').onclick = playNextVideo;
+
+      $('btnSubscribe').onclick = () => {
+        const v = state.currentVideo;
+        if (!v) return;
+        if (state.subs.includes(v.channel)) {
+          state.subs = state.subs.filter(x => x !== v.channel);
+          showToast('Đã hủy đăng ký ' + v.channel);
+        } else {
+          state.subs.push(v.channel);
+          showToast('Đã đăng ký ' + v.channel);
+        }
+        store.set('subs', state.subs);
+        updatePlayerButtons();
+      };
+
+      $('btnSendComment').onclick = () => {
+        const v = state.currentVideo;
+        const txt = $('commentInput').value.trim();
+        if (!v || !txt) return;
+        if (!state.comments[v.id]) state.comments[v.id] = [];
+        state.comments[v.id].unshift({ author: 'Bạn', text: txt });
+        store.set('comments', state.comments);
+        $('commentInput').value = '';
+        renderComments();
+      };
+
+      // Init
+      applyTheme();
+      if (hasAndroidAuth) {
+        try { state.ytLoggedIn = Boolean(window.AndroidAuth.isLoggedIn()); } catch {}
+      }
+      updateAuthDot();
+      $('brandSubText').textContent = hasAndroidYT ? 'VN • Nguồn Trực Tiếp' : 'VN • Xem Thử Tương Tác';
+      renderChips();
+      fetchYouTubeSearch('nhạc việt mới nhất 2026');
+    })();
+  </script>
+</body>
+</html>
